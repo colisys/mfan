@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// One rule: what triggers it, how hard it pushes the fans, and when it starts.
@@ -75,12 +76,8 @@ struct RuleCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Image(systemName: rule.isTemperatureOnly ? "thermometer.medium" : "macwindow")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(isActive ? Color.orange : Color.accentColor)
-                    .frame(width: 32, height: 32)
-                    .background((isActive ? Color.orange : Color.accentColor).opacity(0.14),
-                                in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                RuleAppIcon(name: rule.name, isTemperatureOnly: rule.isTemperatureOnly,
+                            isActive: isActive)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(rule.displayName).font(.callout.weight(.semibold)).lineLimit(1)
                     Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -163,6 +160,62 @@ struct RuleCard: View {
             Button("自定义起始温度") { setTriggerTemp(snappedTemp) }
                 .buttonStyle(.borderless).font(.caption).disabled(!rule.enabled)
         }
+    }
+}
+
+private struct RuleAppIcon: View {
+    let name: String
+    let isTemperatureOnly: Bool
+    let isActive: Bool
+
+    var body: some View {
+        Group {
+            if isTemperatureOnly {
+                Image(systemName: "thermometer.medium")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(tint)
+            } else if let icon = AppIconResolver.icon(for: name) {
+                Image(nsImage: icon)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .padding(6)
+            } else {
+                Image(systemName: "macwindow")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(tint)
+            }
+        }
+        .frame(width: 32, height: 32)
+        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private var tint: Color { isActive ? .orange : .accentColor }
+}
+
+private enum AppIconResolver {
+    static func icon(for name: String) -> NSImage? {
+        let normalized = ProcessRuleResolver.normalized(name)
+        guard !normalized.isEmpty else { return nil }
+
+        let workspace = NSWorkspace.shared
+        let running = NSWorkspace.shared.runningApplications
+            .first { application in
+                let candidates = [application.localizedName, application.bundleURL?.deletingPathExtension().lastPathComponent]
+                    .compactMap { $0 }
+                return candidates.contains { ProcessRuleResolver.normalized($0) == normalized }
+            }
+        if let icon = running?.icon { return icon }
+
+        let paths = [
+            "/Applications/\(name).app",
+            "\(NSHomeDirectory())/Applications/\(name).app",
+            "/System/Applications/\(name).app",
+        ]
+        for path in paths where FileManager.default.fileExists(atPath: path) {
+            return workspace.icon(forFile: path)
+        }
+        return nil
     }
 }
 
