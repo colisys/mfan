@@ -86,6 +86,8 @@ final class FanModel: ObservableObject {
         didSet { refreshLinkState() }
     }
     @Published private(set) var operation = ""
+    @Published private(set) var loginItemEnabled = LoginItem.isEnabled(executable: Bundle.main.executableURL?.path)
+    @Published private(set) var loginItemError: String?
     @Published private(set) var commandMessage: String?
     @Published private(set) var commandFailed = false
     @Published private(set) var controlConnectionError: String? {
@@ -218,6 +220,17 @@ final class FanModel: ObservableObject {
         var value: Int32 = 0
         var size = MemoryLayout<Int32>.size
         return sysctlbyname("sysctl.proc_translated", &value, &size, nil, 0) == 0 && value == 1
+    }
+
+    func setLoginItem(_ enabled: Bool) {
+        let executable = Bundle.main.executableURL?.path
+        do {
+            try LoginItem.setEnabled(enabled, executable: executable)
+            loginItemError = nil
+        } catch {
+            loginItemError = "开机自启设置失败：\(error.localizedDescription)"
+        }
+        loginItemEnabled = LoginItem.isEnabled(executable: executable)
     }
 
     func setRefreshInterval(_ interval: TimeInterval) {

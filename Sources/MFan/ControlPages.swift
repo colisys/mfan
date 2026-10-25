@@ -194,6 +194,14 @@ struct SettingsPage: View {
                         .onChange(of: statusDisplayMode) { model.setStatusDisplay($0) }
                     }
                     Divider()
+                    row("开机自启动", model.loginItemError ?? "登录 macOS 后自动启动 MFan") {
+                        Toggle("开机自启动", isOn: Binding(
+                            get: { model.loginItemEnabled },
+                            set: { model.setLoginItem($0) }
+                        ))
+                        .labelsHidden().toggleStyle(.switch)
+                    }
+                    Divider()
                     row("全部恢复自动", "把所有风扇交回系统控制，并暂停温控接管") {
                         Button("全部恢复自动") { model.restoreAllAutomatic() }
                             .disabled(model.busy || !FanModel.supportsArchitecture)
