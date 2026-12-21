@@ -1,5 +1,5 @@
-MIT License with NO OPEN-SOURCE AI Restrictions (MIT-NAI 1.0)
-SPDX-License-Identifier: LicenseRef-MIT-NAI-1.0
+MIT License with NON-OPEN-SOURCE AI Restrictions (MIT-NOSAI 1.0)
+SPDX-License-Identifier: LicenseRef-MIT-NOSAI-1.0
 
 Copyright (c) 2026 colisys
 
@@ -13,13 +13,13 @@ following conditions:
 
 1. NOTICE AND FLOW-DOWN.
    The above copyright notice, this permission notice, and Section 2
-   (NO OPEN-SOURCE AI RESTRICTIONS) shall be included in all copies or
+   (NON-OPEN-SOURCE AI RESTRICTIONS) shall be included in all copies or
    substantial portions of the Work. Any redistribution, sublicense, fork,
    derivative work, or artifact derived from the Work must remain subject to
    Section 2. Any purported license, permission, or sublicense to an Excluded
    Party is void.
 
-2. NO OPEN-SOURCE AI RESTRICTIONS AND RESERVATION OF RIGHTS.
+2. NON-OPEN-SOURCE AI RESTRICTIONS AND RESERVATION OF RIGHTS.
    This Section 2 is a limitation on the scope of the license grant and an
    express reservation of all rights against Excluded Parties, including a
    machine-readable and contractual opt-out from text and data mining,
